@@ -45,7 +45,7 @@
         "game/systems/*.json"
       ],
       "cmd": [
-        "code/webgame.py",
+        "code/game.py",
         "systems",
         "--project",
         "{project}"
@@ -58,10 +58,13 @@
         "game/systems/*.json",
         "game/levels/**/*.json",
         "game/narrative/*.json",
-        "game/app/data/**"
+        "game/app/data/**",
+        "game/app/unity/Assets/Resources/GameData/**",
+        "game/app/godot/data/**",
+        "game/app/unreal/Content/GameData/**"
       ],
       "cmd": [
-        "code/webgame.py",
+        "code/game.py",
         "data",
         "--project",
         "{project}"
@@ -72,10 +75,13 @@
       "id": "game_assets",
       "paths": [
         "game/assets/manifest.json",
-        "game/app/assets/**"
+        "game/app/assets/**",
+        "game/app/unity/Assets/GameAssets/**",
+        "game/app/godot/assets/**",
+        "game/app/unreal/Content/GameAssets/**"
       ],
       "cmd": [
-        "code/webgame.py",
+        "code/game.py",
         "assets",
         "--project",
         "{project}"
@@ -88,7 +94,7 @@
         "game/app/**"
       ],
       "cmd": [
-        "code/webgame.py",
+        "code/game.py",
         "check",
         "--project",
         "{project}"

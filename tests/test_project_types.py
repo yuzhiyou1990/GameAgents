@@ -1,4 +1,4 @@
-"""项目类型:目前只有网页游戏;创建、默认值、锁定、提示词和流程图。"""
+"""项目类型:网页与原生游戏;创建、默认值、锁定、提示词和流程图。"""
 import asyncio
 import json
 from pathlib import Path
@@ -39,7 +39,7 @@ def change_game(name, **block):
 
 def test_registry_and_workflow_point_to_real_files():
     yaml = pytest.importorskip("yaml")
-    assert list(project_types.TYPES) == ["web-game"] and project_types.DEFAULT == "web-game"
+    assert set(project_types.TYPES) == {"web-game", "native-game"} and project_types.DEFAULT == "web-game"
     for t in project_types.TYPES.values():
         assert (ROOT / t["workflow"]).is_file() and (ROOT / t["doc"]).is_file()
         doc = yaml.safe_load((ROOT / t["workflow"]).read_text(encoding="utf-8"))
@@ -109,5 +109,35 @@ def test_unknown_saved_type_falls_back(tmp_path):
 
 def test_prompt_section_names_the_tool_chain():
     text = project_types.prompt_section({"engine": "threejs"}, "data/projects/demo", "demo")
-    for part in ("Three.js", "code/webgame.py dag init --project demo", "game/dist/", "code/gametool.py status", "Godot"):
+    for part in ("Three.js", "code/game.py dag init --project demo", "game/dist/", "code/gametool.py status", "window.__GAME__", "Chromium"):
         assert part in text
+    assert "Godot" not in text and "Unreal" not in text
+
+def test_create_unity_project(sent):
+    create(name="unitydemo", brief="Original 3D prototype", game={"engine": "unity", "platform": "desktop"}, defer_init=True)
+    assert core.load_project_settings("unitydemo")["project"]["engine"] == "unity"
+    assert "Unity" in project_types.describe({"engine": "unity"})[0][1]
+
+
+@pytest.mark.parametrize("engine", ["godot", "unreal", "unity"])
+def test_create_native_project(sent, engine):
+    create(name="native", project_type="native-game", brief="Original 3D prototype",
+           game={"engine": engine, "platform": "mac"}, defer_init=True)
+    block = core.load_project_settings("native")["project"]
+    assert (block["type"], block["engine"], block["platform"]) == ("native-game", engine, "mac")
+    prompt = project_types.prompt_section(block, "data/projects/native", "native")
+    assert "真实本机 Player" in prompt and "docs/native_game.md" in prompt
+    assert change_game("native", platform="windows").status_code == 200
+    assert change_game("native", platform="mobile").status_code == 400
+
+
+@pytest.mark.parametrize("engine,expected,excluded", [
+    ("unity", "Assets/Scripts/", "WebGL Build Support"),
+    ("godot", "godot/scripts/", "UBT"),
+    ("unreal", "unreal/Source/GameAgents/", "GDScript"),
+])
+def test_native_role_context_is_specific_to_target(engine, expected, excluded):
+    prompt = project_types.prompt_section({"type": "native-game", "engine": engine}, "p", "demo")
+    assert expected in prompt and excluded not in prompt
+    assert "window.__GAME__" not in prompt and "Chromium" not in prompt
+    assert "smoke_checks" in prompt

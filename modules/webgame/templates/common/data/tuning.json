@@ -1,7 +1,0 @@
-{
-  "world": { "width": 480, "height": 720 },
-  "score_per_s": 10,
-  "player": { "size": 34, "speed": 340, "accel": 2600 },
-  "hazard": { "first_s": 0.8, "interval_start_s": 0.75, "interval_end_s": 0.28, "ramp_s": 60,
-    "speed_start": 210, "speed_end": 460, "size_min": 26, "size_max": 58 }
-}

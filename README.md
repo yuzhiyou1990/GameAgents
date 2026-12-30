@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Start with an idea or a novel. One creative agent follows the workflow and builds a game you can play in the browser. You playtest, review and sign off at the points that matter.
+  Start with an idea or a novel. One creative agent follows the workflow and builds a web or desktop game. You playtest, review and sign off at the points that matter.
 </p>
 
 <p align="center">
@@ -29,17 +29,17 @@
 
 |        | Step | What happens |
 | ------ | ---- | ------------ |
-| **01** | Create a project | Choose Web game and describe your idea, or paste a novel to adapt. Pick the engine, scope, platform and orientation, or let the architect decide. |
+| **01** | Create a project | Choose Web game or Native game, describe your idea or story, then select an engine, scope and platform. |
 | **02** | Play the prototype first | Design → gameplay systems → levels → a playable greybox made of simple shapes. Find out whether it is fun before paying for art. |
-| **03** | Finish and package | Art and audio → full development → balancing → testing → a web zip you can put on any static host. |
+| **03** | Finish and package | Art and audio → development → balancing → testing → a web or desktop ZIP. |
 
-The workflow has up to six sign-off points: world and characters, concept and core loop, design freeze, playable greybox, art direction, release build. A version that has not passed the browser test cannot be signed off.
+The workflow has up to six sign-off points: world and characters, concept and core loop, design freeze, playable greybox, art direction, release build. Greybox and release builds must pass tests for their target platform before sign-off.
 
 ## Features
 
-- **Play page.** Run the current version inside the app, switch between desktop and phone sizes, watch frame rate and errors, rebuild and retest with one click.
-- **Three web engines.** Canvas 2D, Phaser 3 and Three.js. Source files are plain ES modules; there is no bundler.
-- **Real browser tests.** Every test opens the build in Chromium, starts a game, plays, pauses, restarts and saves screenshots.
+- **Play page.** Launch desktop builds in a separate window. For web games, play inside the app, switch between desktop and phone sizes, watch frame rate and errors, rebuild and retest with one click.
+- **Game engines.** Web projects support Canvas 2D, Phaser 3, Three.js, Unity WebGL and Godot Web. [Desktop projects](docs/native_game.md) support Unity 6, Godot 4 and Unreal Engine 5.
+- **Real browser tests.** Each web test opens the build in Chromium, starts a game, plays, pauses, restarts and saves screenshots.
 - **Design documents and levels.** Systems, levels, story and balance live as files in the project, and you can comment on each one.
 - **Art and audio.** Choose a provider separately for images, 3D models, music, sound effects and speech. Every asset is registered with its source and licence.
 - **Local game software.** Uses Blender, Unreal Engine, Unity and Godot when they are installed. You can make a complete web game without any of them.
@@ -66,7 +66,7 @@ You choose the coding engine and the generation providers. Each type is configur
 | 🛠 **Local software** | Blender · Unreal Engine · Unity · Godot |
 | 📱 **Messaging**    | WeChat · Feishu · WhatsApp |
 
-<sub>The console is available in 12 languages. <a href="docs/game_tools.md">docs/game_tools.md</a> says how far each local tool has been verified: Unity and Godot have not been run against a real editor yet.</sub>
+<sub>The console is available in 12 languages. <a href="docs/game_tools.md">docs/game_tools.md</a>.</sub>
 
 ## Screens
 
@@ -111,8 +111,8 @@ For unattended runs use `make run-auto`. Agents can then run any command, so onl
 
 ```text
 agents/           Guides, task skills, workflow document and DAG
-code/             Command-line tools: webgame.py (build and test), gametool.py (local software) and others
-modules/          Web game toolchain, media and audio adapters
+code/             Command-line tools: game.py (build and test), gametool.py (local software) and others
+modules/          Web and desktop game toolchain, media and audio adapters
 services/api/     Python API service
 services/runtime/ Creator sessions, task queue, project services and providers
 apps/web/         Console pages, static server and same-origin API proxy
@@ -146,3 +146,11 @@ Copyright 2026 AgenticsWorld.
 Licensed under the [GNU General Public License v3](LICENSE) (`GPL-3.0-only`). If you distribute this project or a modified version, you must release it under the same license with its source code, keep the copyright notices (including [`NOTICE`](NOTICE)) and mark your changes. There is no warranty. The games you make are yours; third-party libraries shipped with a game, such as Phaser and Three.js, keep their own licenses.
 
 GameAgents grew out of the [VideoAgents](https://github.com/AgenticsWorld/VideoAgents) code base. Third-party components are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); citation details are in [`CITATION.cff`](CITATION.cff). Third-party product names only describe available integrations and belong to their owners.
+
+### Empty project templates
+
+`python3 code/game.py init` creates an empty engine project. See the [scaffold handoff](docs/ARCHITECTURE.md#工程模板与可玩版本) for the transition from lifecycle checks to playable builds.
+
+### Native game workflows
+
+Choose **Native game** or **Web game** at project creation. Native Unity 6, Godot 4 and Unreal Engine 5 projects support scaffolding, editor/compile commands, target builds, native player smoke checks and packaging. Godot also supports Web export. Engine installations and matching export templates/SDKs are required. See [native workflow](docs/native_game.md).

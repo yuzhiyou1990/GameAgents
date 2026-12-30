@@ -145,3 +145,18 @@ time.sleep(30)''')
     assert res["timed_out"] and not res["ok"] and time.monotonic() - t0 < 12
     time.sleep(3)
     assert not (env / "late").exists()
+
+
+def test_godot_templates_are_target_and_version_specific(tmp_path, monkeypatch):
+    monkeypatch.setattr(gt, "MAC", False)
+    monkeypatch.setattr(gt, "WIN", False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    folder = tmp_path / "godot/export_templates/4.7.2.stable"
+    folder.mkdir(parents=True)
+    version = "4.7.2.stable.official.example"
+    for target, name in (("mac", "macos.zip"), ("web", "web_nothreads_release.zip"),
+                         ("linux", "linux_release.x86_64"), ("windows", "windows_release_x86_64.exe")):
+        assert not gt.godot_templates(version, target)
+        (folder / name).write_bytes(b"fixture")
+        assert gt.godot_templates(version, target)
+        assert not gt.godot_templates("4.7.1.stable", target)

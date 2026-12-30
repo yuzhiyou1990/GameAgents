@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GameAgents Unity</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102032;color:#fff;font:14px system-ui,sans-serif}
+#game{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#loading[hidden]{display:none}
+</style></head><body><canvas id="game" tabindex="0"></canvas><div id="loading">Loading Unity…</div>
+<script>
+(function(){
+  const canvas=document.getElementById('game'),loading=document.getElementById('loading');
+  let instance=null, state=null;
+  window.GameAgentsUpdateState=function(json){state=JSON.parse(json);};
+  function invoke(method,arg=''){
+    if(!instance||!state)throw Error('Unity game is not ready');
+    instance.SendMessage('GameAgents',method,String(arg));
+  }
+  window.__GAME__={
+    get ready(){return !!(instance&&state)}, get version(){return state?.version||'0.1.0'},
+    get scene(){return state?.scene||'loading'}, get paused(){return !!state?.paused},
+    state(){return state?JSON.parse(JSON.stringify(state)):{}},
+    start(){invoke('StartGame')}, reset(seed=1){invoke('ResetGame',seed)},
+    pause(){invoke('PauseGame')}, resume(){invoke('ResumeGame')}
+  };
+  const build='Build/';
+  const script=document.createElement('script');
+  script.src=build+'{{{ LOADER_FILENAME }}}';
+  script.onload=()=>createUnityInstance(canvas,{
+    dataUrl:build+'{{{ DATA_FILENAME }}}',
+    frameworkUrl:build+'{{{ FRAMEWORK_FILENAME }}}',
+    codeUrl:build+'{{{ CODE_FILENAME }}}',
+    streamingAssetsUrl:'StreamingAssets', companyName:'GameAgents',
+    productName:'GameAgents', productVersion:'0.1.0'
+  },progress=>loading.textContent='Loading Unity… '+Math.round(progress*100)+'%').then(value=>{
+    instance=value;loading.hidden=true;canvas.focus();
+  }).catch(error=>{loading.textContent='Unity failed to load';console.error(error);});
+  script.onerror=()=>{loading.textContent='Unity loader missing';console.error('Unity loader missing');};
+  document.body.appendChild(script);
+})();
+</script></body></html>

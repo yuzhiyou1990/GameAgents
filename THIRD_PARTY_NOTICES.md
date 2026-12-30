@@ -51,9 +51,9 @@ World generation calls the hosted World Labs Marble API (https://docs.worldlabs.
 
 The web game toolchain ships two game libraries, copied into a project only when its engine needs them:
 Phaser 3 (MIT, Copyright © Richard Davey, Phaser Studio Inc.; version, source and hash in
-`modules/webgame/vendor/phaser/VERSION.json`, license in `LICENSE.md` beside it) and Three.js 0.170.0 (MIT;
+`modules/game/vendor/phaser/VERSION.json`, license in `LICENSE.md` beside it) and Three.js 0.170.0 (MIT;
 `build/three.module.js` and `examples/jsm` without the Draco, Basis, Rhino3dm and Ammo decoders) in
-`modules/webgame/vendor/three/`, license retained there. The licenses are copied into the game together with the library.
+`modules/game/vendor/three/`, license retained there. The licenses are copied into the game together with the library.
 
 Code-composed music and sound effects use the audio tools of Lemo-Opuscar
 (https://github.com/lemomo-ai/lemo-opuscar, MIT, Copyright (c) 2026 LemoLab), at the commit recorded in

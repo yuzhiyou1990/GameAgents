@@ -176,6 +176,7 @@ def _skip(name: str) -> bool:
 
 def index_tree(project_dir: Path) -> tuple[dict, float]:
     """项目目录的文件索引 {相对路径: (size, mtime_ns)} 与目录树里最新的 mtime(秒)。不跟符号链接。"""
+    from modules.game.engines import cache_path
     project_dir = Path(project_dir)
     files: dict[str, tuple[int, int]] = {}
     latest = 0.0
@@ -191,6 +192,8 @@ def index_tree(project_dir: Path) -> tuple[dict, float]:
                 if _skip(e.name):
                     continue
                 r = f"{rel}{e.name}"
+                if cache_path(r):
+                    continue
                 try:
                     st = e.stat(follow_symlinks=False)
                 except OSError:

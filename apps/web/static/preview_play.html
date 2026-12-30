@@ -59,9 +59,11 @@ if(!window.I18N){
     <div id="gates"></div>
     <h2>当前版本</h2><div class="kv" id="info"></div>
     <div class="btns"><button id="b-test">重新构建并测试</button><button id="b-build">只构建</button><button id="b-note">✏️ 写试玩意见</button></div>
+    <div class="btns" id="unity-actions" hidden><button id="b-unity-init">初始化 Unity 工程</button><button id="b-unity-open">打开 Unity Editor</button><button id="b-unity-compile">编译检查</button></div>
+    <div class="btns" id="native-actions" hidden><button id="b-launch">启动原生游戏</button><button id="b-package">打包发布</button></div>
     <div id="job"></div>
     <h2>运行情况</h2><div class="kv" id="live"><span class="dim">—</span></div><div id="errors"></div>
-    <h2>浏览器测试</h2><div id="tests"></div>
+    <h2 id="test-title">浏览器测试</h2><div id="tests"></div>
     <div id="release"></div>
   </aside>
 </main>
@@ -80,6 +82,20 @@ function fit(){
   FRAME.style.cssText=`width:${s[0]}px;height:${s[1]}px;transform:scale(${k})`;
 }
 function mount(force){
+  $('#bar').style.display=DATA?.native?'none':'';
+  if(DATA?.scaffold){
+    FRAME?.remove();FRAME=null;LOADED='';
+    $('#bar').style.display='none';
+    $('#none').hidden=false;
+    $('#none').textContent=t('工程骨架已构建。完成核心玩法并重新构建后，即可试玩。');
+    return;
+  }
+  if(DATA?.native){
+    FRAME?.remove();FRAME=null;LOADED='';
+    $('#none').hidden=false;
+    $('#none').textContent=t(DATA.stale?'源码或构建目标已变化，请重新构建':DATA.build?'原生 Player 已构建。点击右侧「启动原生游戏」在本机独立窗口试玩。':'原生游戏工程完成后，点击右侧「重新构建并测试」。');
+    return;
+  }
   const ok=DATA&&DATA.build&&PORT;
   $('#none').hidden=!!ok;['restart','pause'].forEach(i=>$('#'+i).disabled=!ok);
   $('#open').style.visibility=ok?'':'hidden';
@@ -113,14 +129,15 @@ function live(){
   const b=$('#e-send');if(b)b.onclick=()=>revise({kind:'game',label:t('试玩时出现的错误'),text:ERRS.slice(0,8).join('\n')});
   PAUSED=!!s?.paused;$('#pause').disabled=!s||(s.scene==='menu'&&!PAUSED);$('#pause').textContent=t(PAUSED?'▶ 继续':'⏸ 暂停');
 }
-const VIEW={desktop:'桌面',mobile:'手机'};
+const VIEW={desktop:'桌面',mobile:'手机',native:'原生 Player'};
 function side(){
-  const d=DATA,kv=[['构建',d.build||t('没有')],['引擎',d.engine||'—'],['大小',d.bytes?fmtSize(d.bytes):'—'],['构建时间',d.built_at?fmtTime(d.built_at):'—']];
+  const d=DATA,kv=[['构建',d.build||t('没有')],['引擎',d.engine||'—'],...(d.native?[['目标平台',d.target||'—']]:[]),['大小',d.bytes?fmtSize(d.bytes):'—'],['构建时间',d.built_at?fmtTime(d.built_at):'—']];
   $('#info').innerHTML=kv.map(([k,v])=>`<span>${esc(t(k))}</span><span data-no-i18n>${esc(v)}</span>`).join('')
-    +(d.stale?`<span></span><span class="warn">${esc(t('代码比这个版本新,需要重新构建'))}</span>`:'');
+    +(d.stale?`<span></span><span class="warn">${esc(t('源码或构建目标已变化，请重新构建'))}</span>`:'');
   renderGates($('#gates'),d.gates,load);
+  if(d.native)$('#live').innerHTML='<span class="dim">'+esc(t('独立窗口运行；实时性能需在引擎中查看'))+'</span>';
   $('#tests').innerHTML=(!d.tested_at?`<span class="dim">${esc(t('还没有测试'))}</span>`
-    :`<div class="${d.passed?'good':d.tested?'bad':'warn'}">${esc(t(d.passed?'✓ 当前版本已通过':d.tested?'✗ 当前版本没有通过':'测试的是旧版本,需要重新测试'))} <span class="dim">${esc(fmtTime(d.tested_at))}</span></div>`)
+    :`<div class="${d.passed?'good':d.tested?'bad':'warn'}">${esc(t(d.passed?(d.scaffold?'✓ 工程启动检查通过':'✓ 当前版本已通过'):d.tested?'✗ 当前版本没有通过':d.stale?'构建已过期，请重新构建并测试':d.tested_build===d.build?'测试未覆盖全部目标，请运行完整测试':'测试的是旧版本，请重新测试'))} <span class="dim">${esc(fmtTime(d.tested_at))}</span></div>`)
     +(d.views||[]).map(v=>`<h2>${esc(t(VIEW[v.view]||v.view))} <span class="dim" data-no-i18n>${v.frame_ms?.p95!=null?esc(v.frame_ms.p95)+' ms':''}</span></h2>`
       +(v.problems||[]).map(p=>`<div class="prob" data-no-i18n>${esc(p)}</div>`).join('')
       +`<div class="shots">${(v.shots||[]).map(s=>`<img loading="lazy" alt="" src="${esc(s.url)}">`).join('')}</div>`).join('');
@@ -129,7 +146,21 @@ function side(){
   $('#release').innerHTML=r?`<h2>${esc(t('发布包'))}</h2><a href="${esc(r.url)}" download data-no-i18n>${esc(r.file)}</a> <span class="dim">${esc(fmtSize(r.bytes))}</span>${r.current?'':`<div class="warn">${esc(t('发布包不是当前版本'))}</div>`}`:'';
   const j=d.job,run=j?.state==='running';
   $('#b-test').disabled=$('#b-build').disabled=run||!d.has_app;
-  $('#job').innerHTML=!j?'':run?`<div class="dim" style="margin-top:8px">⏳ ${esc(t(j.step==='test'?'正在用浏览器测试,约一分钟…':'正在构建…'))}</div>`
+  const engineLabels={unity:'Unity',godot:'Godot',unreal:'Unreal Engine'};
+  const engineLabel=engineLabels[d.engine];
+  $('#unity-actions').hidden=!engineLabel;
+  $('#unity-actions').style.display=engineLabel?'flex':'none';
+  $('#b-unity-init').textContent=t('初始化工程')+' · '+(engineLabel||'');
+  $('#b-unity-open').textContent=t('打开编辑器')+' · '+(engineLabel||'');
+  $('#native-actions').hidden=!d.native;
+  $('#native-actions').style.display=d.native?'flex':'none';
+  $('#test-title').textContent=t(d.native?'原生运行测试':'浏览器测试');
+  $('#b-launch').disabled=run||!d.build||d.stale;
+  $('#b-package').disabled=run||d.scaffold||!d.passed||d.stale;
+  $('#b-unity-init').style.display=d.has_app?'none':'';
+  $('#b-unity-open').style.display=$('#b-unity-compile').style.display=d.has_app?'':'none';
+  $('#b-unity-init').disabled=$('#b-unity-open').disabled=$('#b-unity-compile').disabled=run;
+  $('#job').innerHTML=!j?'':run?`<div class="dim" style="margin-top:8px">⏳ ${esc(t(j.step==='test'?(d.native?'正在测试原生 Player…':'正在用浏览器测试…'):j.action.endsWith('-init')?'正在初始化工程…':j.action.endsWith('-open')?'正在启动编辑器…':j.action.endsWith('-compile')?'正在编译…':'正在执行操作…'))}</div>`
     :`<div class="${j.state==='done'?'good':'bad'}" style="margin-top:8px">${esc(t(j.state==='done'?'完成':'没有通过'))}</div>${j.state==='done'?'':`<div id="log" data-no-i18n>${esc(j.output||'')}</div>`}`;
 }
 async function load(){
@@ -144,6 +175,8 @@ async function load(){
 }
 const run=a=>async()=>{try{await call(P()+'/game/'+a,{})}catch(e){$('#job').innerHTML=`<div class="bad" style="margin-top:8px">${esc(e.message)}</div>`;return}load()};
 $('#b-test').onclick=run('test');$('#b-build').onclick=run('build');
+for(const a of ['init','open','compile'])$('#b-unity-'+a).onclick=()=>DATA&&run(DATA.engine+'-'+a)();
+$('#b-launch').onclick=run('launch');$('#b-package').onclick=run('package');
 $('#b-note').onclick=()=>revise({kind:'game',label:t('试玩意见')+(DATA?.build?' · '+DATA.build:'')});
 $('#restart').onclick=()=>mount(true);
 $('#pause').onclick=()=>{post({type:PAUSED?'resume':'pause'});FRAME?.focus()};

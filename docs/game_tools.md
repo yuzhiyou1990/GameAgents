@@ -1,6 +1,6 @@
 # 本机游戏软件:Blender、Unreal Engine、Unity、Godot
 
-主创可以用命令行调用你电脑上已经装好的游戏开发软件。它们都是可选的:一个都不装,也能做出完整的网页游戏。GameAgents 不会替你安装、登录或激活任何软件。
+主创可以用命令行调用你电脑上已经装好的游戏开发软件。JS 网页项目无需安装这些软件。明确选择 Unity、Godot 或 Unreal 时，编译和导出需要对应编辑器与目标模块。GameAgents 不会替你安装、登录或激活任何软件。
 
 在「设置 → 游戏开发工具」里可以看到检测结果、填写路径、停用某个软件,或者测试它能不能启动。同样的信息也可以用命令查看:
 
@@ -77,5 +77,6 @@ python3 code/gametool.py unreal remote  --project demo --path /remote/object/cal
 | 软件 | 状态 |
 |---|---|
 | Blender | 已在 macOS 上用 5.2 真实运行:启动、转换、减面 |
-| Unreal Engine | 已在 macOS 上核对 5.8 的安装和打包工具;没有打包过完整工程 |
-| Unity、Godot | 命令参数和失败处理有自动测试;还没有用真实的编辑器跑过 |
+| Unreal Engine | 已覆盖工程生成与缺少工具时的报错。UE5 编译和打包仍需实测 |
+| Unity | 已验证编辑器导入，完整 Player 构建与运行仍需实测 |
+| Godot | 已用 4.7.2 验证导入、场景、PCK 自测及 macOS 应用导出和 Player 自测。Web 和其他桌面平台仍需匹配的模板并单独验证 |

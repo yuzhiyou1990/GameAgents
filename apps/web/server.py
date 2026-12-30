@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = Path(os.environ.get("GAMEAGENTS_WEB_STATIC", Path(__file__).parent / "static")).resolve()
 WEB_HOST = os.environ.get("GAMEAGENTS_WEB_HOST", os.environ.get("GAMEAGENTS_HOST", "127.0.0.1"))
 WEB_PORT = int(os.environ.get("GAMEAGENTS_WEB_PORT", os.environ.get("GAMEAGENTS_PORT", "8660")))
-# 试玩服务(modules/webgame/serve.py):游戏用单独的端口,与控制台不同源、带 CSP,游戏代码碰不到控制台接口;
+# 试玩服务(modules/game/serve.py):游戏用单独的端口,与控制台不同源、带 CSP,游戏代码碰不到控制台接口;
 # 绑定与控制台相同的地址。GAMEAGENTS_PLAY_PORT=0 可禁用。
 PLAY_PORT = int(os.environ.get("GAMEAGENTS_PLAY_PORT", str(WEB_PORT + 2)))
 PLAY_SERVER = None
@@ -465,7 +465,7 @@ def _start_play_server() -> None:
     try:
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
-        from modules.webgame.serve import PlayServer
+        from modules.game.serve import PlayServer
         try:
             PLAY_SERVER = PlayServer(projects=DATA_DIR / "projects", host=WEB_HOST, port=PLAY_PORT).start()
         except OSError:      # 端口被占:改用系统分配的空闲端口(试玩页从 /api/v1/runtime 取实际端口)

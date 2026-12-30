@@ -44,10 +44,10 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     logs = Path(tempfile.gettempdir()) / "gameagents-tools"
     if a.project:
-        from modules.webgame import WebGameError, project_dir
+        from modules.game import GameError, project_dir
         try:
             logs = project_dir(a.project) / "game" / "tools" / "logs"
-        except WebGameError as e:
+        except GameError as e:
             print(f"✗ {e}", file=sys.stderr)
             return 1
     kw = {"timeout": a.timeout} if a.timeout else {}

@@ -17,7 +17,9 @@ sys.path.insert(0, str(ROOT))
 from services.runtime import core, dispatch  # noqa: E402
 
 PROJ = "demo"
-BUILD = "0.1.0+abc123"
+PAGE = b"<html></html>"
+PAGE_SHA = hashlib.sha256(PAGE).hexdigest()
+BUILD = "0.1.0+" + hashlib.sha256(f"index.html {PAGE_SHA}".encode()).hexdigest()[:12]
 
 
 def _write(path: Path, obj):
@@ -38,11 +40,10 @@ def host(tmp_path, monkeypatch):
     """项目 demo:灰盒已构建但没有测试记录,GH3 签字点 g8 已解锁(依赖全完成)。"""
     base = tmp_path / "projects" / PROJ
     _write(base / "settings.json", {})
-    page = b"<html></html>"
     (base / "game/dist").mkdir(parents=True)
-    (base / "game/dist/index.html").write_bytes(page)
-    _write(base / "game/dist/build.json", {"build": BUILD, "files": [
-        {"path": "index.html", "bytes": len(page), "sha256": hashlib.sha256(page).hexdigest()}]})
+    (base / "game/dist/index.html").write_bytes(PAGE)
+    _write(base / "game/dist/build.json", {"version": "0.1.0", "build": BUILD, "files": [
+        {"path": "index.html", "bytes": len(PAGE), "sha256": PAGE_SHA}]})
     _write(base / "runs" / "dag.json", {"nodes": [
         {"id": "p8-code", "state": "done"},
         {"id": "g8", "human": True, "gate": True, "checkpoint": "GH3 可玩灰盒", "state": "pending", "depends_on": ["p8-code"]},
@@ -218,6 +219,12 @@ def test_release_gate_needs_a_package_of_the_tested_build(host):
     _pass_test(host["base"])
     assert "发布包" in game_api.sign_guard(PROJ, "GH5")
     _write(host["base"] / "game/release/release.json", {"build": BUILD, "file": "x.zip"})
+    assert "发布包" in game_api.sign_guard(PROJ, "GH5")
+    archive = host["base"] / "game/release/x.zip"
+    archive.write_bytes(b"fixture")
+    _write(archive.parent / "release.json", {"build": BUILD, "file": archive.name, "sha256": game_api.wg.hash_file(archive)})
     assert game_api.sign_guard(PROJ, "GH5") == ""
+    archive.write_bytes(b"changed")
+    assert "发布包" in game_api.sign_guard(PROJ, "GH5")
     (host["base"] / "game/dist/index.html").write_text("edited by hand")
     assert "被改过" in game_api.sign_guard(PROJ, "GH3")

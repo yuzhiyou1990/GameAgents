@@ -210,7 +210,7 @@ def test_code_cli_reexecs_on_common_import(tmp_path):
     """code/ 下的 CLI import _common 即兜底(此前只在缺 Playwright 时、且只有少数入口显式调用)。"""
     stubs = _stubs(tmp_path / "stubs", broken=("scipy.signal",))
     env = _env(tmp_path, stubs, _host(tmp_path))
-    r = subprocess.run([sys.executable, str(ROOT / "code" / "webgame.py"), "--help"],
+    r = subprocess.run([sys.executable, str(ROOT / "code" / "game.py"), "--help"],
                        cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     assert "usage" in r.stdout and "改用宿主解释器" in r.stderr and _host_calls(tmp_path) == 1

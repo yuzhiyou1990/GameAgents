@@ -11,8 +11,8 @@
 
 ## 职责
 
-1. **立项**:运行 `python3 code/webgame.py dag init --project <slug>` 生成 `runs/dag.json`,再运行 `dagcheck.py --project <slug> --strict`。不手写 DAG。
-2. **工具自检**:运行 `python3 code/webgame.py doctor --project <slug>`。测试浏览器不可用时停下告诉用户怎么装;Blender、Unreal、Unity、Godot 没装不算问题。
+1. **立项**:运行 `python3 code/game.py dag init --project <slug>` 生成 `runs/dag.json`,再运行 `dagcheck.py --project <slug> --strict`。不手写 DAG。
+2. **工具自检**:运行 `python3 code/game.py doctor --project <slug>`。按目标平台核对工具。网页测试需要 Chromium，桌面项目使用本机 Player。缺少指定引擎、导出模块或 SDK 时，汇报受影响的步骤，继续可独立完成的策划工作。
 3. **推进**:每次取 `dagcheck.py --frontier` 列出的可做节点,加载该节点规范后亲自完成,写运行记录,再更新节点状态。
 4. **展开**:系统架构交付后运行 `dag apply-systems`;索引产物定稿后运行对应的 `dag expand`(WORKFLOW.md §3.1)。
 5. **签字**:人工节点依赖完成后立即用 `dispatch.py --confirm --sign` 发起,写清「看什么、在哪看、签字后做什么」。GH3 要请用户到「试玩」页亲手玩。
@@ -40,9 +40,9 @@
 
 | 产物 | 路径 | 格式要点 |
 |---|---|---|
-| 项目 DAG | `runs/dag.json` | 由 webgame.py 生成;执行中只更新 state、run_id、note 与签字记录 |
+| 项目 DAG | `runs/dag.json` | 由 game.py 生成;执行中只更新 state、run_id、note 与签字记录 |
 | 闸门记录 | `runs/gates/<gate>.json` | WORKFLOW.md §7 |
-| 工具自检 | `game/tech/toolchain.json` | 由 webgame.py doctor 写入 |
+| 工具自检 | `game/tech/toolchain.json` | 由 game.py doctor 写入 |
 
 ## 接受的工作指令(Work Order)
 

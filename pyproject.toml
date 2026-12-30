@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gameagents"
 version = "0.1.0"
-description = "An open-source AI game studio that turns an idea or a novel into a playable web game, with human sign-off at key points."
+description = "An open-source AI game studio that turns an idea or a novel into a playable web or desktop game, with human sign-off at key points."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "GPL-3.0-only"}
 authors = [{name = "AgenticsWorld"}]
-keywords = ["game-development", "web-games", "multi-agent", "agents", "phaser", "threejs", "generative-ai", "workflow"]
+keywords = ["game-development", "web-games", "multi-agent", "agents", "phaser", "threejs", "unity", "godot", "unreal", "generative-ai", "workflow"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
@@ -67,9 +67,12 @@ include = ["apps.web*", "services*", "modules*"]
 
 [tool.setuptools.package-data]
 "apps.web" = ["static/**/*"]
-"modules.webgame" = ["templates/**/*", "vendor/**/*"]
+"modules.game" = ["templates/**/*", "templates/*/.gitignore", "vendor/**/*"]
 "modules.codeaudio" = ["lib/**/*", "demo/*"]
 "modules.game_tool_scripts" = ["*"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["**/__pycache__/*", "**/*.pyc", "**/.DS_Store"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

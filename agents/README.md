@@ -3,7 +3,7 @@
 103 份专业规范,19 个类别。每个目录下的 `SOUL.md` 定义职责、输入输出、工单格式与质量标准;`agent.json` 定义可写路径。
 一个项目由同一个主创会话按 DAG 节点依次加载规范并完成。
 
-- **流程权威**:`WORKFLOW.md`(人读)/ `workflow.yaml`(机器读,由 `code/webgame.py dag` 实例化)
+- **流程权威**:`WORKFLOW.md`(人读)/ `workflow.yaml`(机器读,由 `code/game.py dag` 实例化)
 - **项目数据**:`data/projects/<slug>/`(布局见 WORKFLOW.md §2)
 
 ## 目录结构(实际依赖以 DAG 为准)

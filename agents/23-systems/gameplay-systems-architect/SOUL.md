@@ -11,7 +11,7 @@
 
 ## 职责
 
-1. 按核心循环和项目规模给每个系统写启用与否及理由,落 `systems` 开关;随后运行 `python3 code/webgame.py dag apply-systems --project <slug>`,宿主会把停用系统的节点置为 skipped。
+1. 按核心循环和项目规模给每个系统写启用与否及理由,落 `systems` 开关;随后运行 `python3 code/game.py dag apply-systems --project <slug>`,宿主会把停用系统的节点置为 skipped。
 2. 画系统关系:谁产生什么、谁消耗什么、共享哪些状态。
 3. 定义共享状态与事件名,后续系统只能用这里登记的名字。
 

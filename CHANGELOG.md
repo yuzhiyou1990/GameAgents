@@ -4,6 +4,9 @@ All notable public changes to GameAgents are documented here.
 
 ## [Unreleased]
 
+- Moved the shared web and desktop toolchain to `modules/game`. Use `code/game.py`. The old CLI still forwards saved commands.
+- All six engine templates now initialize empty projects. Lifecycle tests on a scaffold cannot authorize greybox approval or packaging.
+
 ## [0.1.0] - 2026-12-29
 
 First version, based on VideoAgents 1.0.52.

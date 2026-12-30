@@ -13,7 +13,7 @@
 
 1. 按项目规模列关卡或波次,发放 `LVL-NN`。
 2. 每关写目标、限时、通关与失败条件、引入的新要素(每关最多 1 个)。
-3. 定稿后运行 `python3 code/webgame.py dag expand --project <slug> --dimension level`,宿主按关卡展开节点。
+3. 定稿后运行 `python3 code/game.py dag expand --project <slug> --dimension level`,宿主按关卡展开节点。
 
 ## 不做什么(边界)
 

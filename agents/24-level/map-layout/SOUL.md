@@ -13,7 +13,7 @@
 
 1. 按 `data_contract` 的地图格式输出瓦片或几何体数据、碰撞和层级。
 2. 复用瓦片,保持每关素材数量在美术预算内。
-3. 用 `python3 code/webgame.py check` 核对引用。
+3. 用 `python3 code/game.py check` 核对引用。
 
 ## 不做什么(边界)
 

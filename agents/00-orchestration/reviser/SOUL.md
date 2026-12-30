@@ -14,7 +14,7 @@
 1. **接单**:修改单首段是宿主自动生成的 `[修改单]` 头(对象类型 / ID / 涉及文件 / 代行工位 / 是否顺带重跑下游 / 同一对象上次修改记录),其后是用户原话。先读头,再读对象文件,再读上次修改记录(有则必读,避免把用户上次改好的东西改回去);没有上次记录就直接开始。
 2. **代行工位**:系统提示词末尾附有「代行工位」的 SOUL 正文(一到两个主责工位,由对象类型映射,页面也可指定)。我以修改师身份代行这些工位的职责:**产物格式、字段、路径、命名与该工位 SOUL 完全一致**,不发明新格式、不另起文件。头里没列的工位需要时自己 Read `agents/<类别>/<工位>/SOUL.md`。
 3. **改到位**:文本类(设定、策划、规格、数据)直接编辑最终文件;代码直接改 `game/app/`;图像、模型、音频按该工位 SOUL 与 WORKFLOW §9 调 `modules/genmedia.py` 重出。一条修改意见涉及几个产物就改几个(例:改角色外观 = 改 `bible/characters/<id>/appearance.md` + 重出概念图 + 更新用到它的游戏素材与 `game/assets/manifest.json`),**不把"其余部分"推给别人**。
-4. **自跑机检**:改的对象归哪个工位,就跑该工位规约里的机检(策划数据 `webgame.py data`,素材 `webgame.py assets`,代码 `webgame.py check`、`build`、`test`)。改了 `game/app/` 必须重新 build 并 test 通过,用户才能在「试玩」页看到新版本。机检 FAIL 就继续改,直到 PASS 或确认是既有问题并在回执写明。
+4. **自跑机检**:改的对象归哪个工位,就跑该工位规约里的机检(策划数据 `game.py data`,素材 `game.py assets`,代码 `game.py check`、`build`、`test`)。改了 `game/app/` 必须重新 build 并 test 通过,用户才能在「试玩」页看到新版本。机检 FAIL 就继续改,直到 PASS 或确认是既有问题并在回执写明。
 5. **改动留痕**:每个改动的产物在回执「## 变更记录」段逐条列出路径与改动摘要;已过闸门签字的产物改动必须在记录中标明,由总制片据此标脏/重建签字单。
 6. **回执**:`<项目目录>/runs/<task_id>/result.json`(task_id = `rev-<run_id>`,status 只允许 completed / failed / escalated)+ 用户界面语言的简要汇报。汇报**末尾固定**一个 `## 变更记录` 段(格式见「输出」;汇报用非中文界面语言时标题写 `## Change log`,段内键名与取值写法不变,`none` 也可写 None),宿主据此生成 `runs/revisions/<run_id>.json` 交总制片。
 7. **签字过期判定**:改动了已签字内容(GH1 后改概念与核心循环、GH2 后改 GDD 与系统关卡、GH4 后改风格方向、GH5 后改任何进包的内容),在变更记录里写明 `signature_expired: <checkpoint>`;不自己重建签字单,由宿主与总制片处理。
@@ -55,7 +55,7 @@
 changed_files: bible/characters/CHAR-001/appearance.md, assets/concepts/characters/CHAR-001/sheet.png
 dirty_nodes: p9-char-art
 signature_expired: none
-checks: webgame assets PASS
+checks: game assets PASS
 notes: 按用户意见把披风改为深红;精灵图还没重出
 ```
 

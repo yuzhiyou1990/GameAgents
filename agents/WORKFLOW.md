@@ -1,9 +1,9 @@
-# WORKFLOW.md — 网页游戏开发工作流
+# WORKFLOW.md — 网页和原生游戏开发工作流
 
-> 人读的流程权威。机器可读的 DAG 在 [workflow.yaml](workflow.yaml),由宿主 `code/webgame.py dag` 实例化到项目的 `runs/dag.json`。
+> 人读的流程权威。机器可读的 DAG 在 [workflow.yaml](workflow.yaml),由宿主 `code/game.py dag` 实例化到项目的 `runs/dag.json`。
 > 两者冲突时以 DAG 的节点、依赖和签字点为准,以本文的规则和格式为准。
 
-目标:从一个想法(或一部小说 / 一套世界观)出发,做出能在浏览器里打开就玩、桌面和手机都能玩、经过真实浏览器测试的游戏。
+目标:从一个想法(或一部小说 / 一套世界观)出发,按所选平台交付经过 Chromium 测试的网页游戏，或经过本机 Player 自测的桌面游戏。原生项目优先遵循 docs/native_game.md。
 
 ## 0. 全流程一览
 
@@ -20,7 +20,7 @@ P0 立项 ─→ P1 剧情理解 → P2 世界观 → P3 角色与场景 → [GH
 
 1. **设定单一事实源**:世界观、角色、场景设定只在 `bible/`,由 `00-orchestration/memory-bible` 写入。发现冲突只上报。
 2. **产物皆文件**:路径即契约,修改直接覆盖原路径。
-3. **数值与代码分离**:一切可调的数值写在 `game/app/data/*.json`,代码里不写死数值表。
+3. **数值与代码分离**:可调数值按数据契约写入对应引擎的数据目录。JS 使用 `game/app/data/`，其他引擎见 `docs/native_game.md` 的目录表。
 4. **质量三道闸**:机检 → 评分 → 专项 QA。重做次数以运行提示词注入的「用户重跑次数」为准(默认 0,首次不过即请用户裁决)。
 5. **上下文按需**:只读本节点需要的文件。`attempt > 1` 时必读上次的失败原因和评分意见。
 6. **签字点不可跳过**:见 §8。
@@ -51,11 +51,11 @@ data/projects/<slug>/
 │   ├── tech/           # architecture.md、data_contract.json、toolchain.json
 │   ├── art/ audio/     # 美术圣经、style.json、资产清单;音频圣经、声音清单、音乐状态
 │   ├── assets/         # manifest.json:运行时素材登记(来源、授权)
-│   ├── app/            # 游戏源码:index.html、game.json、src/、data/、assets/、vendor/
-│   ├── dist/           # 构建产物,只由 webgame.py build 生成,禁止手改
+│   ├── app/            # 工程元数据 game.json 和所选引擎的源码、场景、数据、素材
+│   ├── dist/           # 构建产物,只由 game.py build 生成,禁止手改
 │   ├── balance/ qa/    # 平衡报告与模拟;playtest.json、smoke.json、report.json、shots/
 │   ├── tools/          # 本机软件的脚本、工程与日志(logs/)
-│   └── release/        # 网页包 zip、release.json、store.md、credits.md
+│   └── release/        # 网页或桌面 ZIP、release.json、store.md、credits.md
 ├── qa/                 # reports/、defects/(缺陷单)
 ├── code/               # 本项目的一次性脚本(模拟、批处理)
 └── runs/               # dag.json、gates/、<task_id>/(运行记录)
@@ -64,7 +64,7 @@ data/projects/<slug>/
 规则:
 
 - JSON / MD 类设计产物直接写出最终文件,不写「生成 JSON 的脚本」。只有确需计算时才写脚本,放项目 `code/`。
-- 宿主工具只能调用,不能替代或绕过:`modules/genmedia.py`(生成与计费)、`code/webgame.py`(构建、测试、打包、DAG)、`code/gametool.py`(本机软件)、`services/`、`apps/`。
+- 宿主工具只能调用,不能替代或绕过:`modules/genmedia.py`(生成与计费)、`code/game.py`(构建、测试、打包、DAG)、`code/gametool.py`(本机软件)、`services/`、`apps/`。
 - 验收永远跑仓库自带的检查;自己写的检查只作自查。
 - 可复用工具用 `python3 code/agent_tool.py new|check|list|run`,规则见 docs/agent_tools.md。
 
@@ -86,10 +86,10 @@ data/projects/<slug>/
 ### 3.1 生成与展开(由宿主完成,不手写)
 
 ```bash
-python3 code/webgame.py dag init --project <slug>
-python3 code/webgame.py dag apply-systems --project <slug>            # p6-architecture 交付后立即运行
-python3 code/webgame.py dag expand --project <slug> --dimension level # p6-level-system 通过后
-python3 code/webgame.py dag expand --project <slug> --dimension chapter_batch|character|scene
+python3 code/game.py dag init --project <slug>
+python3 code/game.py dag apply-systems --project <slug>            # p6-architecture 交付后立即运行
+python3 code/game.py dag expand --project <slug> --dimension level # p6-level-system 通过后
+python3 code/game.py dag expand --project <slug> --dimension chapter_batch|character|scene
 ```
 
 - `init` 按项目来源和规模把不适用的节点置 `skipped`。来源是「创意」时,P1–P3 全部跳过。
@@ -108,13 +108,13 @@ python3 code/webgame.py dag expand --project <slug> --dimension chapter_batch|ch
 
 | 阶段 | 做什么 | 通过条件 |
 |---|---|---|
-| P0 立项 | 建 DAG,自检浏览器与本机软件;小说来源另做分章解析和改编的版权、敏感性限制 | 测试浏览器可用;限制写进 `adaptation_constraints.json` |
+| P0 立项 | 建 DAG,自检目标平台所需工具;小说来源另做分章解析和改编的版权、敏感性限制 | 报告缺失工具，网页项目另查浏览器。限制写进 `adaptation_constraints.json` |
 | P1–P3 | 剧情、世界圣经、角色与场景,并转成游戏可用的物品库、规则、地图图谱、图鉴 | GH0 用户确认设定理解无误 |
 | P4 游戏策划 | 参考分析、概念、核心循环、类型规则 | GH1:一句话说得清好玩在哪;范围写明不做什么 |
 | P5 叙事设计 | 叙事图;标准规模以上再做分支、任务、事件 | 每个叙事节点有玩家动作 |
 | P6 玩法系统 | 先定启用哪些系统,再逐个出规格 | 没有必要的系统一律不启用 |
 | P7 关卡设计 | 难度曲线、蓝图、地图、填充、存档点,汇编 GDD | GH2 设计冻结;之后改设计走变更 |
-| P8 技术与灰盒 | 选引擎、定数据契约、搭骨架、几何图形实现核心循环 | GH3:用户在「试玩」页亲手玩过 |
+| P8 技术与灰盒 | 选引擎、定数据契约、搭骨架、几何图形实现核心循环 | GH3:用户从「试玩」页启动并亲手玩过 |
 | P9 美术与音频 | 美术圣经 → 风格样张 → GH4 → 批量出素材;音频同步进行 | 素材全部登记,来源与授权不为空 |
 | P10 完整开发 | 系统 → NPC / 敌人 → 关卡 → 接入素材 | check、build、test 全过 |
 | P11 数值平衡 | 固定种子模拟三档玩家,再调数值 | 改动可追溯,改后重新 build 与 test |
@@ -127,26 +127,26 @@ python3 code/webgame.py dag expand --project <slug> --dimension chapter_batch|ch
 ### 4.1 引擎与工具链
 
 ```bash
-python3 code/webgame.py doctor  --project <slug>     # 浏览器与本机软件自检
-python3 code/webgame.py init    --project <slug> --engine canvas2d|phaser|threejs
-python3 code/webgame.py vendor  --project <slug>     # 新引用了 three/addons 后运行
-python3 code/webgame.py check   --project <slug>     # 引用、外部网址、密钥、契约
-python3 code/webgame.py data    --project <slug>     # 策划数据
-python3 code/webgame.py assets  --project <slug>     # 素材登记
-python3 code/webgame.py build   --project <slug>
-python3 code/webgame.py test    --project <slug> [--script game/qa/playtest.json] [--perf]
-python3 code/webgame.py package --project <slug>
+python3 code/game.py doctor  --project <slug>     # 浏览器与本机软件自检
+python3 code/game.py init    --project <slug> --engine canvas2d|phaser|threejs|unity|godot|unreal
+python3 code/game.py vendor  --project <slug>     # 新引用了 three/addons 后运行
+python3 code/game.py check   --project <slug>     # 引用、外部网址、密钥、契约
+python3 code/game.py data    --project <slug>     # 策划数据
+python3 code/game.py assets  --project <slug>     # 素材登记
+python3 code/game.py build   --project <slug>
+python3 code/game.py test    --project <slug>     # 仅网页支持 --script 和 --perf
+python3 code/game.py package --project <slug>
 ```
 
-源码是原生 ES 模块,不需要打包器。`window.__GAME__` 契约、试玩脚本格式和骨架说明见 docs/web_game.md。
+P8 的 `init` 仅创建空工程，默认 `scaffold=true`。骨架测试只验证启动和生命周期。完成 GDD 核心玩法并接入实际测试后，在 `game/app/game.json` 设置 `scaffold=false`，重新构建和测试，再申请 GH3。桌面项目同时填写 `smoke_checks`。详见 docs/web_game.md 和 docs/native_game.md。
 
 ### 4.2 本机游戏软件
 
-Blender、Unreal Engine、Unity、Godot 装了就可以用,没装就走不依赖它的做法,不得要求用户必须安装,也不得自行安装。先看 `python3 code/gametool.py status`,再按 docs/game_tools.md 调用。
+Blender、Unreal Engine、Unity、Godot 装了就可以用,未明确选择引擎时可走不依赖它的做法；明确选择的引擎缺失则报告阻塞，不能擅自更换或自行安装。先看 `python3 code/gametool.py status`,再按 docs/game_tools.md 调用。
 
 - **Blender**:建模、减面、烘焙、把 3D 渲染成精灵图、导出 GLB。网页 3D 素材首选。
 - **Godot**:素材处理脚本;用户想用 Godot 做同一游戏的原型或桌面版时,用 `godot script / import / export`。
-- **Unity / Unreal**:用户已有工程时处理素材或打包。Unreal 不能导出网页版。
+- **Unity / Unreal** 可创建工程、编译和打包。Unreal 仅支持原生游戏。
 - 脚本和中间工程放 `game/tools/`,不改用户的原始工程;要改先征得同意。编译和打包可能很久,先告诉用户。
 
 ## 5. 运行规则
@@ -167,10 +167,10 @@ project: data/projects/<slug>
 depends_on: [p8-scaffold]
 attempt: 1
 instruction: |
-  用几何图形实现核心循环,数值读 game/app/data/tuning.json。
+  用占位素材实现核心循环，数值从数据契约约定的路径读取。
 inputs: [game/design/gdd.md, game/tech/data_contract.json]
 expected_output: { path: game/app/ }
-acceptance: { auto: ["webgame:check", "webgame:build", "webgame:test"], eval_rubric: game_code_v1, qa: [] }
+acceptance: { auto: ["game:check", "game:build", "game:test"], eval_rubric: game_code_v1, qa: [] }
 ```
 
 `acceptance` 从 DAG 节点的 `validation` 照抄。
@@ -258,7 +258,7 @@ python3 modules/genmedia.py video   --help      # 仅当 GDD 需要预渲染过�
 
 ## 10. Agent 插件机制(团队扩展)
 
-内置 Agent 覆盖网页游戏开发全流程。其他业务通过**声明式插件**扩展团队,不改内核。插件不含任何可执行代码——SOUL.md 即身份、YAML 即流程,
+内置 Agent 覆盖网页和原生游戏开发全流程。其他业务通过**声明式插件**扩展团队,不改内核。插件不含任何可执行代码——SOUL.md 即身份、YAML 即流程,
 与内置 Agent 享受完全相同的派单/评审/闸门待遇。编写规范详见 `plugins/README.md`。
 
 ### 10.1 插件包格式
@@ -318,11 +318,16 @@ plugins/<plugin-name>/
 
 | 类型 | id | 产物 |
 |---|---|---|
-| 网页游戏 | `web-game` | 原生 ES 模块的浏览器游戏,输出可直接部署的静态网页包 |
+| 网页游戏 | `web-game` | 浏览器游戏，支持 JS 引擎、Unity WebGL、Godot Web |
+| 原生游戏 | `native-game` | Unity、Godot、Unreal，输出桌面 Player |
 
 同时选定(都可以在开工前改):
 
-- `engine`:`auto`(由架构师决定)/ `canvas2d` / `phaser` / `threejs`
+- `engine`:`auto`(由架构师决定)/ `canvas2d` / `phaser` / `threejs` / `unity` / `godot` / `unreal`。原生只可选后三项，网页不提供 Unreal。
 - `scale`:`small`(一个核心机制,3–5 关或无尽)/ `standard`(多系统、任务与分支)/ `full`(另加动态难度等)
-- `platform`:`both` / `desktop` / `mobile`;`orientation`:`any` / `landscape` / `portrait`
+- `platform` 网页可选 `both` / `desktop` / `mobile`，原生可选 `desktop`（本机）/ `mac` / `windows` / `linux`。`orientation`:`any` / `landscape` / `portrait`
 - `source`:`idea`(从创意开始)/ `novel`(导入小说或世界观改编)
+
+### 原生游戏工作流覆盖规则
+
+项目类型为 `native-game` 时，仍按 GH0–GH5 逐阶段审批，以 `docs/native_game.md` 和运行提示词的引擎路径映射为准。策划目标不变；原型/开发必须产生真实 Unity、Godot 或 Unreal 工程，调用对应引擎编译及构建；QA 使用实际原生 Player 的自测与人工试玩，而非浏览器截图或 JS 契约。发布使用原生目标 ZIP。缺少引擎、构建 SDK 或导出模板时报告阻塞，不能用网页代替。网页项目 Godot 走 Web 导出与浏览器验收。

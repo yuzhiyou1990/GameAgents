@@ -498,10 +498,12 @@ a.hdr-icon:hover{border-color:var(--accent)}
     <div class="np-step" data-step="type">
       <div class="np-types">
         <button type="button" class="np-type" data-type="web-game"><span class="np-type-ico">🎮</span><span class="np-type-nm">网页游戏</span></button>
+        <button type="button" class="np-type" data-type="native-game"><span class="np-type-ico">🧊</span><span class="np-type-nm">原生游戏</span></button>
       </div>
       <div class="np-type-desc" data-np-types="web-game">
         <div>从一个想法做到能在浏览器里玩的游戏:策划 → 玩法系统 → 关卡 → 可玩原型 → 美术与音频 → 完整开发 → 测试 → 打包。先试玩原型,再决定要不要投入美术,关键节点停下来等你签字。</div>
         <div class="np-type-need">需要:一段游戏创意,或一部要改编的小说</div></div>
+      <div class="np-type-desc np-hide" data-np-types="native-game"><div>使用 Unity、Godot 或 Unreal Engine 创建真实游戏工程，通过编辑器编译、本机 Player 试玩、测试和打包发布。</div><div class="np-type-need">需要：相应游戏引擎及目标平台构建模块</div></div>
     </div>
     <div class="np-step" data-step="basic" style="display:none">
       <div class="row"><label>项目名称</label>
@@ -518,13 +520,13 @@ a.hdr-icon:hover{border-color:var(--accent)}
       <div class="note">参考图、音乐、字体等素材在项目创建后到「参考文件」页上传。主创汇报计划后会等你回复,传好再回复即可。</div>
     </div>
     <div class="np-step" data-step="game" style="display:none">
-      <div class="row"><label>引擎</label><select id="npg-engine" style="flex:1"><option value="auto">由架构师决定</option><option value="canvas2d">Canvas 2D(轻量 2D)</option><option value="phaser">Phaser 3(2D 引擎)</option><option value="threejs">Three.js(3D)</option></select>
+      <div class="row"><label>引擎</label><select id="npg-engine" style="flex:1"><option value="auto">由架构师决定</option><option value="canvas2d">Canvas 2D(轻量 2D)</option><option value="phaser">Phaser 3(2D 引擎)</option><option value="threejs">Three.js(3D)</option><option value="unity">Unity 3D (Unity 6)</option><option value="godot">Godot 4</option><option value="unreal">Unreal Engine 5</option></select>
         <button type="button" class="info-btn" data-info="npg-info-engine" title="说明">i</button></div>
-      <div class="note info-note" id="npg-info-engine">三种引擎都直接在浏览器里运行,不需要安装。选「由架构师决定」时,技术架构阶段会按玩法选定并说明理由。</div>
+      <div class="note info-note" id="npg-info-engine">引擎选项随项目类型变化。</div>
       <div class="row"><label>规模</label><select id="npg-scale" style="flex:1"><option value="small">小游戏(一个核心机制,3–5 关或无尽)</option><option value="standard">标准(多系统、任务与分支)</option><option value="full">完整(另加动态难度等)</option></select>
         <button type="button" class="info-btn" data-info="npg-info-scale" title="说明">i</button></div>
       <div class="note info-note" id="npg-info-scale">规模决定工作流里有哪些任务。小游戏最快能玩到;标准会加入多个玩法系统、任务和分支;完整再加动态难度等。</div>
-      <div class="row"><label>运行平台</label><select id="npg-platform" style="flex:1"><option value="both">桌面和手机</option><option value="desktop">桌面浏览器</option><option value="mobile">手机浏览器</option></select></div>
+      <div class="row"><label>运行平台</label><select id="npg-platform" style="flex:1"><option value="both">桌面和手机</option><option value="desktop">桌面浏览器</option><option value="mobile">手机浏览器</option><option value="mac">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></div>
       <div class="row"><label>屏幕方向</label><select id="npg-orientation" style="flex:1"><option value="any">横竖屏都支持</option><option value="landscape">横屏</option><option value="portrait">竖屏</option></select></div>
       <div class="row"><label>游戏语言</label><select id="npg-lang" style="flex:1" data-no-i18n></select></div>
       <div class="note">创建后主创会检查本机可用的游戏软件、整理创意并汇报计划,等你回复再开始制作。引擎和规模在开工前都能改。</div>
@@ -572,13 +574,13 @@ a.hdr-icon:hover{border-color:var(--accent)}
 <div id="game-modal" class="modal">
   <div class="box">
     <h3>🎮 游戏设置 — <span id="game-proj" style="color:var(--accent)" data-no-i18n></span></h3>
-      <div class="row"><label>引擎</label><select id="gms-engine" style="flex:1"><option value="auto">由架构师决定</option><option value="canvas2d">Canvas 2D(轻量 2D)</option><option value="phaser">Phaser 3(2D 引擎)</option><option value="threejs">Three.js(3D)</option></select>
+      <div class="row"><label>引擎</label><select id="gms-engine" style="flex:1"><option value="auto">由架构师决定</option><option value="canvas2d">Canvas 2D(轻量 2D)</option><option value="phaser">Phaser 3(2D 引擎)</option><option value="threejs">Three.js(3D)</option><option value="unity">Unity 3D (Unity 6)</option><option value="godot">Godot 4</option><option value="unreal">Unreal Engine 5</option></select>
         <button type="button" class="info-btn" data-info="gms-info-engine" title="说明">i</button></div>
-      <div class="note info-note" id="gms-info-engine">三种引擎都直接在浏览器里运行,不需要安装。选「由架构师决定」时,技术架构阶段会按玩法选定并说明理由。</div>
+      <div class="note info-note" id="gms-info-engine">引擎选项随项目类型变化。</div>
       <div class="row"><label>规模</label><select id="gms-scale" style="flex:1"><option value="small">小游戏(一个核心机制,3–5 关或无尽)</option><option value="standard">标准(多系统、任务与分支)</option><option value="full">完整(另加动态难度等)</option></select>
         <button type="button" class="info-btn" data-info="gms-info-scale" title="说明">i</button></div>
       <div class="note info-note" id="gms-info-scale">规模决定工作流里有哪些任务。小游戏最快能玩到;标准会加入多个玩法系统、任务和分支;完整再加动态难度等。</div>
-      <div class="row"><label>运行平台</label><select id="gms-platform" style="flex:1"><option value="both">桌面和手机</option><option value="desktop">桌面浏览器</option><option value="mobile">手机浏览器</option></select></div>
+      <div class="row"><label>运行平台</label><select id="gms-platform" style="flex:1"><option value="both">桌面和手机</option><option value="desktop">桌面浏览器</option><option value="mobile">手机浏览器</option><option value="mac">macOS</option><option value="windows">Windows</option><option value="linux">Linux</option></select></div>
       <div class="row"><label>屏幕方向</label><select id="gms-orientation" style="flex:1"><option value="any">横竖屏都支持</option><option value="landscape">横屏</option><option value="portrait">竖屏</option></select></div>
       <div class="row"><label>游戏语言</label><select id="gms-lang" style="flex:1" data-no-i18n></select></div>
     <div class="note" id="gms-lock"></div>
@@ -1488,14 +1490,33 @@ $('#proj-import-file').onchange=async()=>{
 };
 
 /* ---------- 新建项目向导(项目类型 → 游戏创意 → 游戏设置;参考素材创建后在「参考文件」页上传);审核设置不进向导,新建默认全 0,在项目设置里改 ---------- */
-const NP_TYPE_STEPS={'web-game':['type','basic','game']};
+const NP_TYPE_STEPS={'web-game':['type','basic','game'],'native-game':['type','basic','game']};
 const NP_STEP_LABELS={type:'项目类型',basic:'游戏创意',game:'游戏设置'};
 const OUT_LANGS=['English','中文','日本語','한국어','Tiếng Việt','Español','français','Deutsch','Indonesia','Português','русский','عربي'];
 const GAME_KEYS=['engine','scale','platform','orientation'];
 let NP_TYPE='web-game',NP_STEP=1;
 const npSteps=()=>NP_TYPE_STEPS[NP_TYPE];
+function filterGameOptions(prefix,type){
+  const native=type==='native-game';
+  const engines=native?['unity','godot','unreal']:['auto','canvas2d','phaser','threejs','unity','godot'];
+  const platforms=native?['desktop','mac','windows','linux']:['both','desktop','mobile'];
+  for(const [key,allowed,def] of [['engine',engines,native?'godot':'auto'],['platform',platforms,native?'desktop':'both']]){
+    const sel=$('#'+prefix+'-'+key);
+    [...sel.options].forEach(o=>{o.hidden=o.disabled=!allowed.includes(o.value);if(key==='platform'&&o.value==='desktop')o.textContent=native?t('本机桌面'):t('桌面浏览器')});
+    if(!allowed.includes(sel.value))sel.value=def;
+  }
+  $('#'+prefix+'-orientation').closest('.row').style.display=native?'none':'';
+  if(native && prefix==='npg')$('#npg-orientation').value='any';
+  $('#'+prefix+'-info-engine').textContent=t(native?'选择原生游戏引擎。需要安装对应编辑器和目标平台构建模块。':'Canvas、Phaser、Three.js 直接在浏览器运行；Unity 和 Godot 需要编辑器导出 Web 版本。');
+}
 function npApplyType(type){
+  const previous=NP_TYPE;
   NP_TYPE=NP_TYPE_STEPS[type]?type:'web-game';
+  filterGameOptions('npg',NP_TYPE);
+  if(previous!==NP_TYPE){
+    $('#npg-engine').value=NP_TYPE==='native-game'?'godot':'auto';
+    $('#npg-platform').value=NP_TYPE==='native-game'?'desktop':'both';
+  }
   document.querySelectorAll('#np-modal .np-type').forEach(b=>b.classList.toggle('active',b.dataset.type===NP_TYPE));
   document.querySelectorAll('#np-modal [data-np-types]').forEach(el=>el.classList.toggle('np-hide',!el.dataset.npTypes.split(' ').includes(NP_TYPE)));
 }
@@ -1569,6 +1590,7 @@ async function openGameModal(){
   $('#game-modal').style.display='flex';$('#game-ok').disabled=true;
   try{
     const c=await api('/api/v1/projects/'+encodeURIComponent(p)+'/config'),g=c.project||{},locks=c.project_locked||[];
+    filterGameOptions('gms',g.type||'web-game');
     GAME_KEYS.forEach(k=>{$('#gms-'+k).value=g[k]||'auto';$('#gms-'+k).disabled=locks.includes(k)});
     $('#gms-lang').value=OUT_LANGS.includes((c.output||{}).language)?c.output.language:'English';
     $('#gms-lock').textContent=[locks.includes('engine')?t('游戏骨架已经建好,要换引擎请直接告诉主创。'):'',

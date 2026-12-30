@@ -212,11 +212,16 @@ def _missing_reason(tool: str) -> str:
     return "没有检测到"
 
 
-def _godot_templates(ver: str) -> bool:
+def godot_templates(ver: str, target: str = "web") -> bool:
     base = (HOME / "Library/Application Support/Godot" if MAC else Path(os.environ.get("APPDATA", "")) / "Godot" if WIN
-            else HOME / ".local/share/godot") / "export_templates"
+            else Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "godot") / "export_templates"
     m = re.match(r"(\d+(?:\.\d+)+)\.(stable|rc\d*|beta\d*|dev\d*)(\.mono)?", ver)
-    return bool(m) and any((base / f"{m[1]}.{m[2]}{m[3] or ''}").glob("web*.zip"))
+    if not m:
+        return False
+    folder = base / f"{m[1]}.{m[2]}{m[3] or ''}"
+    patterns = {"web": "web*release*.zip", "mac": "macos.zip",
+                "windows": "windows_release_x86_64.exe", "linux": "linux_release.x86_64"}
+    return target in patterns and any(p.is_file() and p.stat().st_size for p in folder.glob(patterns[target]))
 
 
 def describe(tool: str, row: dict | None = None) -> dict:
@@ -239,7 +244,7 @@ def describe(tool: str, row: dict | None = None) -> dict:
     out = {"id": tool, "label": t["label"], "uses": t["uses"], "url": t["url"], "enabled": row["enabled"], "custom_path": row["path"],
            "path": str(exe or ""), "version": ver, "usable": bool(exe and row["enabled"]), "reason": reason,
            "candidates": [str(p) for p in found], "notes": []}
-    if tool == "godot" and exe and ver and not _godot_templates(ver):
+    if tool == "godot" and exe and ver and not godot_templates(ver):
         out["notes"].append("还没有网页导出模板。在 Godot 的 编辑器 → 管理导出模板 里安装后才能导出网页")
     if tool == "unity" and exe:
         support = exe.parents[3] / "PlaybackEngines/WebGLSupport" if MAC else exe.parent / "Data/PlaybackEngines/WebGLSupport"
@@ -367,13 +372,13 @@ def unreal_script(uproject, script, log_dir: Path, args=(), timeout=3600) -> dic
                log_dir, timeout=timeout)
 
 
-def unreal_package(uproject, out, log_dir: Path, platform: str = "", timeout=14400) -> dict:
+def unreal_package(uproject, out, log_dir: Path, platform: str = "", timeout=14400, configuration: str = "Shipping") -> dict:
     up = _file(uproject, (".uproject",), "Unreal 工程")
     exe, _ = require("unreal")
     platform = platform or ("Mac" if MAC else "Win64" if WIN else "Linux")
     out = Path(out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
-    return run("unreal", ["BuildCookRun", f"-project={up}", "-noP4", f"-platform={platform}", "-clientconfig=Shipping", "-build", "-cook", "-stage", "-pak",
+    return run("unreal", ["BuildCookRun", f"-project={up}", "-noP4", f"-platform={platform}", f"-clientconfig={configuration}", "-build", "-cook", "-stage", "-pak",
                           "-archive", f"-archivedirectory={out}", "-unattended", "-utf8output"], log_dir, timeout=timeout, exe=_uat(exe))
 
 

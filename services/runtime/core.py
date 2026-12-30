@@ -3615,7 +3615,7 @@ def commit_gate_mode() -> str:
     return commit_gate.mode(STATE)
 
 
-def _gate_scope(agent_id: str) -> dict:
+def _gate_scope(agent_id: str, project: str = "") -> dict:
     plug = plugin_of_agent(agent_id)
     scope = commit_gate.write_scope(agent_id, agent_dir(agent_id),
                                     outputs_ns=str((plug or {}).get("outputs_ns") or ""))
@@ -3625,8 +3625,11 @@ def _gate_scope(agent_id: str) -> dict:
         paths = set(scope["own"])
         for a in list_agents():
             if a["id"] != agent_id:
-                paths.update(_gate_scope(a["id"])["own"])
+                paths.update(_gate_scope(a["id"], project)["own"])
         scope["own"] = sorted(paths)
+    if project:
+        from modules.game import engines
+        scope["own"] = engines.map_scope(scope["own"], engines.engine(PROJECTS_DIR / project))
     return scope
 
 
@@ -3677,11 +3680,11 @@ def agent_validators(scope: dict) -> list[dict]:
     return out
 
 
-def agent_contract_section(agent_id: str) -> str:
+def agent_contract_section(agent_id: str, project: str = "") -> str:
     """运行提示词「可写路径与验收」一节:按 agent.json 与机检登记表生成。
     只在该成员启用 SOUL 精简版、或提交闸为 enforce 时附上(其余情况原 SOUL 已写明输出,不重复)。"""
     try:
-        scope = _gate_scope(agent_id)
+        scope = _gate_scope(agent_id, project)
         man = commit_gate.load_manifest(agent_dir(agent_id))
     except Exception:  # noqa: BLE001
         return ""
@@ -3740,7 +3743,7 @@ async def commit_gate_begin(run: dict) -> None:
         info = await asyncio.to_thread(partial(commit_gate.begin, run["id"], pdir, runtime_dir=RUNTIME_DIR))
         latest = info["latest"]
         _GATE_RUNS[run["id"]] = {"project": project, "mode": gm, "snapshot": "",
-                                 "scope": _gate_scope(studio.role(run))}
+                                 "scope": _gate_scope(studio.role(run), project)}
     except Exception as exc:  # noqa: BLE001
         print(f"[commit-gate] {run['id']} 建索引失败:{exc}", flush=True)
     snap = await snapshot_project_before_run(project, newer_than=latest)
@@ -4363,13 +4366,17 @@ def build_role_prompt(agent_id: str, project: str,
         p = f"当前专业规范 {agent_id}。仍由同一主创执行。\n{soul}{own_review}"
     for aid in roles:
         if soul_slim_on(aid) or commit_gate_mode() == "enforce":
-            p += agent_contract_section(aid)
+            p += agent_contract_section(aid, project)
     p += agent_tools_prompt_section(studio.IDENTITY)
     p += nsfw_prompt_section(project)
     if not external and not is_dispatcher_agent(agent_id):
         p += full_auto_prompt_section(project)
-    if not supplement:
-        p += project_types.prompt_section(ps["project"], proj_rel, project)
+    from modules.game import engines
+    effective_game = ps["project"]
+    if project and engines.engine(PROJECTS_DIR / project) in engines.NATIVE:
+        effective_game = {**effective_game, "engine": engines.engine(PROJECTS_DIR / project)}
+    if not supplement or effective_game.get("engine") in engines.NATIVE:
+        p += project_types.prompt_section(effective_game, proj_rel, project)
         p += _game_tools_prompt()
     for aid in roles:
         plug = plugin_of_agent(aid)
@@ -18959,7 +18966,7 @@ async def api_projects_create(body: dict):
     style = (body.get("style") or "").strip()
     try:
         game = project_types.settings({**(body.get("game") if isinstance(body.get("game"), dict) else {}),
-                                       "source": "novel" if novel else "idea"})
+                                       "type": ptype, "source": "novel" if novel else "idea"})
     except ValueError as e:
         raise ServiceError(400, f"game: {e}") from None
     if not (novel or brief):
@@ -19017,9 +19024,9 @@ def _project_init_message(name: str) -> str:
     block = cfg["project"]
     msg = [f"【项目初始化】新项目 {name} 刚创建,类型 = {project_types.label(block['type'])}。请完成立项(节点 p0-init 与 p0-tools):",
            "- 用户在新建向导选定:" + "、".join(f"{k} {v}" for k, v in project_types.describe(block)) + f"、游戏语言 {resolve_output(cfg)[2]}",
-           f"1) 运行 `python3 code/webgame.py dag init --project {name}` 生成 runs/dag.json,再运行 "
+           f"1) 运行 `python3 code/game.py dag init --project {name}` 生成 runs/dag.json,再运行 "
            f"`python3 services/runtime/dagcheck.py --project {name} --strict` 核对",
-           f"2) 运行 `python3 code/webgame.py doctor --project {name}` 自检测试浏览器和本机游戏软件;软件没装不影响立项,只在汇报里说明"]
+           f"2) 运行 `python3 code/game.py doctor --project {name}` 自检项目所需的本机工具和测试环境;软件没装不影响立项,只在汇报里说明"]
     novel_p = pdir / "novel" / "original.txt"
     if novel_p.is_file():
         msg.append(f"3) 故事文本已导入 novel/original.txt(约 {len(novel_p.read_text(encoding='utf-8'))} 字):核对编码与完整性;分章解析留给 p1 节点")
